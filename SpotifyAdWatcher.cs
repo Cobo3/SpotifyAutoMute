@@ -48,8 +48,15 @@ public sealed class SpotifyAdWatcher : IDisposable
         {
             var spotifySession = FindSpotifySession();
             SubscribeTo(spotifySession);
-            bool isAdPlaying = spotifySession != null && await IsAdAsync(spotifySession);
-            SetAdPlaying(isAdPlaying);
+            if (spotifySession == null)
+            {
+                SetAdPlaying(false);
+                return;
+            }
+
+            bool? isAdPlaying = await IsAdAsync(spotifySession);
+            if (isAdPlaying.HasValue)
+                SetAdPlaying(isAdPlaying.Value);
         }
         catch (Exception exception)
         {
@@ -86,11 +93,16 @@ public sealed class SpotifyAdWatcher : IDisposable
     /// <summary>
     /// Observed on the free tier: ads have skip disabled and no album, songs have both.
     /// Checking the album as well avoids muting a song once the free skip limit disables skipping.
+    /// Returns null when Windows gives no playback info or media properties (it does, per the error log):
+    /// the state is unknown and the caller keeps the last known one.
     /// </summary>
-    private static async Task<bool> IsAdAsync(GlobalSystemMediaTransportControlsSession session)
+    private static async Task<bool?> IsAdAsync(GlobalSystemMediaTransportControlsSession session)
     {
         var playbackInfo = session.GetPlaybackInfo();
         var mediaProperties = await session.TryGetMediaPropertiesAsync();
+        if (playbackInfo == null || mediaProperties == null)
+            return null;
+
         return !playbackInfo.Controls.IsNextEnabled && string.IsNullOrEmpty(mediaProperties.AlbumTitle);
     }
 
