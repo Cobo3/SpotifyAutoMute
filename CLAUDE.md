@@ -17,7 +17,8 @@ Source: the Windows media session (`GlobalSystemMediaTransportControlsSessionMan
 
 ## Running and testing
 - Kando launches Spotify and the Release exe: `start "" "<spotify>" & start "" "<repo>\bin\Release\net10.0-windows10.0.19041.0\SpotifyAutoMute.exe"`. Moving the repo breaks that path.
-- The exe is locked while the app runs. Stop it (tray Exit or kill the process) before `dotnet build -c Release`. Do not leave the app stopped afterwards: relaunch the Release exe.
+- Two processes run: a supervisor (no arguments, owns the single-instance mutex) and the tray app it launches with `--worker` (`WorkerSupervisor`). Killing only the worker makes the supervisor restart it; to stop everything use tray Exit, or kill the supervisor first and then the worker. Five worker deaths within a minute make the supervisor give up with a message box.
+- The exe is locked while the app runs. Stop both processes before `dotnet build -c Release`. Do not leave the app stopped afterwards: relaunch the Release exe.
 - Errors the code catches go to `SpotifyAutoMute.log` next to the exe. Crashes the runtime kills the process for, such as exceptions on the finalizer thread, only show up in the Windows Event Log (Application, `.NET Runtime` id 1026 and `Application Error` id 1000).
 - Ads cannot be triggered on demand, so detection changes are verified by logging real ads while Toni listens.
 - A crash during an ad leaves Spotify muted: the mute lives on Spotify's audio session.
@@ -26,5 +27,5 @@ Source: the Windows media session (`GlobalSystemMediaTransportControlsSessionMan
 ## Known issues and plan
 - Done: `IsAdAsync` returned a null dereference about once a day (Windows gives no playback info or media properties); null now means "unknown" and the state is kept.
 - Open: the process crashed once (2026-10-19) with `AccessViolationException` in `WinRT.IObjectReference.Finalize`. Cause unknown; guess is how the session events are subscribed and unsubscribed. A crash dump is in `C:\ProgramData\Microsoft\Windows\WER\ReportArchive`.
-- Next: a supervisor that relaunches the worker if it dies and unmutes Spotify when it does.
+- Done: `WorkerSupervisor` relaunches the worker after a crash and unmutes Spotify. Tested by killing the worker and by the crash-loop guard; not tested: tray Exit ending both processes, and a real crash during an ad.
 - Later: investigate the crash root cause.

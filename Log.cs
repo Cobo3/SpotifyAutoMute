@@ -6,6 +6,11 @@ public static class Log
 
     public static void Error(string message, Exception exception)
     {
-        File.AppendAllText(FilePath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {message}: {exception}{Environment.NewLine}");
+        Error($"{message}: {exception}");
+    }
+
+    public static void Error(string message)
+    {
+        File.AppendAllText(FilePath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {message}{Environment.NewLine}");
     }
 }
