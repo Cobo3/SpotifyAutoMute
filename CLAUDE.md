@@ -27,5 +27,5 @@ Source: the Windows media session (`GlobalSystemMediaTransportControlsSessionMan
 ## Known issues and plan
 - Done: `IsAdAsync` returned a null dereference about once a day (Windows gives no playback info or media properties); null now means "unknown" and the state is kept.
 - Open: the process crashed once (2026-10-19) with `AccessViolationException` in `WinRT.IObjectReference.Finalize`. Cause unknown; guess is how the session events are subscribed and unsubscribed. A crash dump is in `C:\ProgramData\Microsoft\Windows\WER\ReportArchive`.
-- Done: `WorkerSupervisor` relaunches the worker after a crash and unmutes Spotify. Tested by killing the worker and by the crash-loop guard; not tested: tray Exit ending both processes, and a real crash during an ad.
+- Done: `WorkerSupervisor` relaunches the worker after a crash and unmutes Spotify. Tested by killing the worker, by the crash-loop guard, and by tray Exit (Toni confirmed both processes end); not tested: a real crash during an ad.
 - Later: investigate the crash root cause.
