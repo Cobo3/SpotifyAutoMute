@@ -26,6 +26,14 @@ Source: the Windows media session (`GlobalSystemMediaTransportControlsSessionMan
 - A crash during an ad leaves Spotify muted: the mute lives on Spotify's audio session.
 - `tools/make-icon.ps1` regenerates `icon.ico`.
 
+## Releasing
+- Bump `<Version>` in the csproj, commit, then publish a self-contained single-file exe (outside the repo):
+  `dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none "-p:PathMap=$(MSBuildProjectDirectory)=." -o <out>`
+- `DebugType=none` and `PathMap` keep Toni's local paths (his Windows username) out of the exe; a default publish embeds them. Verify on an uncompressed publish with `grep -a -c "Users.Cobo"`.
+- Smoke test the published exe: supervisor plus `--worker` start, killing the worker relaunches it. Toni's own copy must be stopped first (single-instance mutex) and relaunched afterwards.
+- Zip the exe as `SpotifyAutoMute.zip` and `gh release create vX.Y.Z` with it. The README links to `releases/latest`.
+- Unsigned, so SmartScreen warns; the README tells users how to get past it.
+
 ## Known issues and plan
 - Done: `IsAdAsync` returned a null dereference about once a day (Windows gives no playback info or media properties); null now means "unknown" and the state is kept.
 - Open: the process crashed once (2026-10-19) with `AccessViolationException` in `WinRT.IObjectReference.Finalize`. Cause unknown; guess is how the session events are subscribed and unsubscribed. A crash dump is in `C:\ProgramData\Microsoft\Windows\WER\ReportArchive`.
