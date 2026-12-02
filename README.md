@@ -10,18 +10,26 @@ A small Windows tray app that mutes Spotify while an ad plays on the free tier, 
 
 Tested on Windows 10 with the Spotify desktop app. It should work on Windows 11, which has the same APIs, but that is untested. If Spotify changes what it reports during ads, detection can break: `SpotifyAdWatcher.IsAdAsync` is the one place to adapt.
 
-## Build and run
+## Download
 
-Requires Windows 10 version 2004 or later and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+Get `SpotifyAutoMute.zip` from the [latest release](https://github.com/Cobo3/SpotifyAutoMute/releases/latest), unzip it anywhere and run `SpotifyAutoMute.exe`. It is a single self-contained exe for 64-bit Windows 10 (version 2004 or later) or 11: nothing to install, no .NET needed.
+
+The exe isn't code-signed, so Windows SmartScreen may warn the first time: click **More info → Run anyway**.
+
+## Use
+
+The app sits in the tray. Right-click it to see whether an ad is playing, to turn muting off, or to exit. To start it with Windows, put a shortcut to the exe in `shell:startup`.
+
+Errors are logged to `SpotifyAutoMute.log` next to the exe.
+
+## Build from source
+
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```powershell
 dotnet build -c Release
 .\bin\Release\net10.0-windows10.0.19041.0\SpotifyAutoMute.exe
 ```
-
-The app sits in the tray. Right-click it to see whether an ad is playing, to turn muting off, or to exit. To start it with Windows, put a shortcut to the exe in `shell:startup`.
-
-Errors are logged to `SpotifyAutoMute.log` next to the exe.
 
 ## Notes
 
