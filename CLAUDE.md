@@ -5,6 +5,8 @@ Windows tray app (C#, .NET 10, WinForms) that mutes only Spotify's audio while a
 ## How we work here
 - Overrides the global review workflow: this project needs no review from Toni. Claude owns the code, the tests and the docs, and commits to `main` itself. Still one commit per concern, nothing left staged.
 - Toni still decides what the app should do. Ask when the intent is unclear.
+- Public on GitHub: https://github.com/Cobo3/SpotifyAutoMute (MIT). Push `main` after committing. Everything committed is world-readable: no personal data, paths or machine names in code, docs or commit messages. The repo-local `user.email` is Toni's GitHub noreply address so his real email never lands in commits; keep it that way.
+- `README.md` is for strangers using the app; keep it in step when behaviour or requirements change.
 - Windows PowerShell 5.1: pass multi-line commit messages with `git commit -m @'...'@`. `-F -` with a here-string does not work.
 
 ## Ad detection (observed on Toni's machine, Oct 2026)
